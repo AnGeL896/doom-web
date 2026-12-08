@@ -315,10 +315,18 @@
   stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
   stick.addEventListener('lostpointercapture',endStick);
 
-  // Right-side drag turns the player. Horizontal drag distance controls
-  // turn duration; vertical motion is ignored so aiming remains predictable.
-  var lookZone=document.getElementById('lookZone'),lookPointer=null,lastX=0,turning=null,turnDistance=0;
-  function stopTurn(){if(turning){release(turning);turning=null;}}
+  // Right-side drag turns in short pulses. A pulse ends shortly after the
+  // finger stops, so a stationary finger never causes endless rotation.
+  var pulseTimers=Object.create(null);
+  function pulseKey(name) {
+    if (!KEY[name]) return;
+    if (!held[name]) press(name);
+    if (pulseTimers[name]) window.clearTimeout(pulseTimers[name]);
+    pulseTimers[name]=window.setTimeout(function(){
+      release(name); delete pulseTimers[name];
+    },70);
+  }
+  var lookZone=document.getElementById('lookZone'),lookPointer=null,lastX=0,turnDistance=0;
   lookZone.addEventListener('pointerdown',function(e){
     if(e.clientX < window.innerWidth*0.42)return;
     e.preventDefault(); if(lookPointer!==null)return;
@@ -329,15 +337,16 @@
     if(e.pointerId!==lookPointer)return;
     e.preventDefault();
     var dx=e.clientX-lastX;lastX=e.clientX;turnDistance+=dx;
-    if(Math.abs(turnDistance)>5){
-      var wanted=turnDistance>0?'KeyP':'KeyO';
-      if(turning!==wanted){stopTurn();turning=wanted;press(turning);}
-      if(Math.abs(turnDistance)>24)turnDistance=0;
-    } else if(turning && Math.abs(turnDistance)<2) stopTurn();
+    var steps=Math.floor(Math.abs(turnDistance)/8);
+    if(steps>0){
+      var direction=turnDistance>0?'KeyP':'KeyO';
+      for(var n=0;n<Math.min(steps,5);n++) pulseKey(direction);
+      turnDistance=turnDistance>0?turnDistance-steps*8:turnDistance+steps*8;
+    }
   });
   function endLook(e){
     if(lookPointer===null || (e && e.pointerId!==undefined && e.pointerId!==lookPointer))return;
-    lookPointer=null;stopTurn();
+    lookPointer=null;turnDistance=0;
   }
   lookZone.addEventListener('pointerup',endLook);lookZone.addEventListener('pointercancel',endLook);
   lookZone.addEventListener('lostpointercapture',endLook);
