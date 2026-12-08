@@ -159,6 +159,7 @@
       <div class="mobile-row">
         <button class="touch-btn utility" data-hold="Shift" type="button">RUN</button>
         <button class="touch-btn utility" data-tap="Escape" type="button">PAUSE</button>
+        <button class="touch-btn utility" data-tap="Enter" type="button">SELECT</button>
       </div>
     </div>
     <div class="mobile-cluster mobile-right">
@@ -224,6 +225,8 @@
     Space:{key:' ',code:'Space',keyCode:32}, KeyE:{key:'e',code:'KeyE',keyCode:69},
     Shift:{key:'Shift',code:'ShiftLeft',keyCode:16}, Escape:{key:'Escape',code:'Escape',keyCode:27},
     Enter:{key:'Enter',code:'Enter',keyCode:13},
+    ArrowUp:{key:'ArrowUp',code:'ArrowUp',keyCode:38}, ArrowDown:{key:'ArrowDown',code:'ArrowDown',keyCode:40},
+    ArrowLeft:{key:'ArrowLeft',code:'ArrowLeft',keyCode:37}, ArrowRight:{key:'ArrowRight',code:'ArrowRight',keyCode:39},
     Digit1:{key:'1',code:'Digit1',keyCode:49}, Digit2:{key:'2',code:'Digit2',keyCode:50},
     Digit3:{key:'3',code:'Digit3',keyCode:51}, Digit4:{key:'4',code:'Digit4',keyCode:52},
     Digit5:{key:'5',code:'Digit5',keyCode:53}, Digit6:{key:'6',code:'Digit6',keyCode:54},
@@ -294,10 +297,13 @@
     if(len>max){dx=dx/len*max;dy=dy/len*max;}
     knob.style.transform='translate('+dx+'px,'+dy+'px)';
     var nx=dx/max, ny=dy/max, next=[];
-    if(ny < -0.28) next.push('KeyW');
-    if(ny > 0.28) next.push('KeyS');
-    if(nx < -0.28) next.push('KeyA');
-    if(nx > 0.28) next.push('KeyD');
+    // Send both gameplay movement keys and menu-navigation arrows.
+    // Arrow keys are ignored by the configured movement bindings in gameplay,
+    // but let the same joystick navigate the title/mission menus.
+    if(ny < -0.28) next.push('KeyW','ArrowUp');
+    if(ny > 0.28) next.push('KeyS','ArrowDown');
+    if(nx < -0.28) next.push('KeyA','ArrowLeft');
+    if(nx > 0.28) next.push('KeyD','ArrowRight');
     stickKeys.forEach(function(k){if(next.indexOf(k)<0)release(k);});
     next.forEach(function(k){if(stickKeys.indexOf(k)<0)press(k);});
     stickKeys=next;
