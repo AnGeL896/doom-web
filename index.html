@@ -177,9 +177,8 @@
       </div>
     </div>
     <div class="menu-panel hidden" id="mobileMenu">
-      <strong>GAME MENU</strong>
-      <button class="touch-btn" data-tap="Escape" type="button">RESUME / BACK</button>
-      <button class="touch-btn" id="closeMenu" type="button">CLOSE</button>
+      <strong>PAUSED</strong>
+      <button class="touch-btn" id="closeMenu" type="button">RESUME GAME</button>
     </div>
   </div>
 </div>
@@ -359,6 +358,7 @@
     mobileMenu.classList.toggle('hidden');
   });
   document.getElementById('closeMenu').addEventListener('click',function(){
+    pulseKey('Escape');
     mobileMenu.classList.add('hidden');
   });
   window.addEventListener('blur',releaseAll);
