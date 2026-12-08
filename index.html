@@ -47,66 +47,93 @@
 
   #pad {
     position: absolute; inset: 0; z-index: 5;
-    pointer-events: none; background: transparent;
+    pointer-events: none; overflow: hidden;
+    --control-bg: rgba(18, 22, 27, .72);
   }
   #pad.hidden { display: none; }
-  .control-cluster {
-    position: absolute; bottom: max(14px, env(safe-area-inset-bottom));
-    display: flex; flex-direction: column; gap: 9px;
+  .look-zone {
+    position: absolute; inset: 0 0 0 42%;
     pointer-events: auto; touch-action: none;
+    background: transparent;
   }
-  .controls-left { left: max(12px, env(safe-area-inset-left)); }
-  .controls-right { right: max(12px, env(safe-area-inset-right)); align-items: flex-end; }
-  .dpad {
-    display: grid; grid-template-columns: repeat(3, 54px);
-    grid-template-rows: repeat(2, 54px); gap: 7px;
+  .mobile-cluster {
+    position: absolute; z-index: 2; bottom: max(14px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 9px;
+    pointer-events: none;
   }
-  .action-row, .weapon-row { display: flex; gap: 7px; align-items: center; }
-  .weapon-row { max-width: 220px; justify-content: flex-end; flex-wrap: wrap; }
-  .btn {
-    border: 1px solid #555; border-radius: 14px;
-    background: rgba(28, 28, 28, .82); color: #f0f0f0;
-    font-size: 17px; font-weight: 700; min-width: 54px; height: 54px;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 3px 10px rgba(0,0,0,.4);
-    touch-action: none; user-select: none; -webkit-user-select: none;
+  .mobile-left { left: max(14px, env(safe-area-inset-left)); }
+  .mobile-right { right: max(14px, env(safe-area-inset-right)); align-items: flex-end; }
+  .stick {
+    width: 146px; height: 146px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(20,24,30,.38); position: relative;
+    pointer-events: auto; touch-action: none;
+    box-shadow: inset 0 0 24px rgba(0,0,0,.25);
   }
-  .btn:active, .btn.on { background: #b81b1b; border-color: #ff7777; color: #fff; }
-  .btn.fire {
+  .stick::before {
+    content: ""; position: absolute; inset: 25%; border: 1px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+  }
+  .stick-knob {
+    position: absolute; left: 50%; top: 50%; width: 58px; height: 58px;
+    margin: -29px 0 0 -29px; border-radius: 50%;
+    background: rgba(210,216,224,.78); border: 2px solid rgba(255,255,255,.65);
+    box-shadow: 0 3px 12px rgba(0,0,0,.45); pointer-events: none;
+  }
+  .mobile-row { display: flex; gap: 9px; align-items: center; pointer-events: auto; }
+  .touch-btn {
+    min-width: 58px; height: 54px; padding: 0 12px;
+    border: 1px solid rgba(255,255,255,.3); border-radius: 15px;
+    background: var(--control-bg); color: #fff; font-size: 13px;
+    font-weight: 800; letter-spacing: .04em; display: flex;
+    align-items: center; justify-content: center; touch-action: none;
+    user-select: none; -webkit-user-select: none;
+    box-shadow: 0 3px 10px rgba(0,0,0,.35);
+  }
+  .touch-btn.active, .touch-btn:active {
+    background: rgba(165,32,32,.94); border-color: #ff9a9a;
+  }
+  .touch-btn.fire {
     width: 82px; height: 82px; border-radius: 50%;
-    background: rgba(155, 24, 24, .9); border: 2px solid #ef7777;
-    font-size: 15px; letter-spacing: .04em;
+    background: rgba(165,28,28,.88); border: 2px solid rgba(255,145,145,.9);
+    font-size: 14px;
   }
-  .btn.use { min-width: 64px; }
-  .btn.confirm {
-    min-width: 76px; background: rgba(24, 100, 55, .9);
-    border-color: #69c58a; font-size: 12px;
+  .touch-btn.use { min-width: 68px; }
+  .touch-btn.utility { min-width: 44px; height: 40px; padding: 0 8px; font-size: 11px; }
+  .weapon-strip { max-width: 190px; flex-wrap: wrap; justify-content: flex-end; }
+  .weapon-strip .touch-btn { min-width: 38px; width: 38px; height: 38px; padding: 0; border-radius: 10px; }
+  .look-label {
+    position: absolute; right: 14px; top: max(12px, env(safe-area-inset-top));
+    color: rgba(255,255,255,.55); font-size: 10px; letter-spacing: .1em;
+    pointer-events: none; text-shadow: 0 1px 4px #000;
   }
-  .btn.menu { min-width: 58px; font-size: 12px; }
-  .btn.small { min-width: 38px; width: 38px; height: 38px; border-radius: 10px; font-size: 12px; }
-  .touch-hint {
-    position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%;
-    transform: translateX(-50%); z-index: 6; pointer-events: none;
-    padding: 6px 10px; border-radius: 8px;
-    background: rgba(0,0,0,.55); color: rgba(255,255,255,.72);
-    font-size: 11px; letter-spacing: .04em; white-space: nowrap;
+  .menu-panel {
+    position: absolute; z-index: 8; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    min-width: 190px; padding: 12px; border: 1px solid rgba(255,255,255,.3);
+    border-radius: 14px; background: rgba(8,10,13,.94);
+    display: flex; flex-direction: column; gap: 8px; pointer-events: auto;
   }
+  .menu-panel.hidden { display: none; }
+  .menu-panel strong { color: white; text-align: center; font-size: 13px; letter-spacing: .12em; }
+  .menu-panel .touch-btn { width: 100%; }
   @media (max-width: 420px) {
-    .dpad { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 48px); gap: 6px; }
-    .btn { min-width: 48px; height: 48px; border-radius: 12px; }
-    .btn.fire { width: 70px; height: 70px; }
-    .btn.use { min-width: 58px; }
-    .btn.confirm { min-width: 68px; }
-    .btn.small { min-width: 34px; width: 34px; height: 34px; }
-    .weapon-row { max-width: 150px; }
+    .stick { width: 126px; height: 126px; }
+    .stick-knob { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
+    .touch-btn { min-width: 50px; height: 48px; border-radius: 13px; }
+    .touch-btn.fire { width: 72px; height: 72px; }
+    .touch-btn.use { min-width: 58px; }
+    .weapon-strip { max-width: 160px; gap: 6px; }
+    .weapon-strip .touch-btn { min-width: 34px; width: 34px; height: 34px; }
   }
   @media (orientation: landscape) and (max-height: 520px) {
-    .control-cluster { bottom: max(8px, env(safe-area-inset-bottom)); gap: 5px; }
-    .dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 4px; }
-    .btn { min-width: 44px; height: 44px; }
-    .btn.fire { width: 62px; height: 62px; }
-    .btn.small { min-width: 30px; width: 30px; height: 30px; }
-    .touch-hint { top: 6px; }
+    .mobile-cluster { bottom: max(7px, env(safe-area-inset-bottom)); gap: 5px; }
+    .stick { width: 112px; height: 112px; }
+    .stick-knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+    .touch-btn { min-width: 44px; height: 42px; }
+    .touch-btn.fire { width: 60px; height: 60px; }
+    .touch-btn.utility { min-width: 38px; height: 34px; }
+    .weapon-strip { max-width: 170px; }
+    .weapon-strip .touch-btn { min-width: 30px; width: 30px; height: 30px; }
   }
 </style>
 </head>
@@ -123,40 +150,35 @@
   </div>
 
   <div id="pad" class="hidden">
-    <div class="touch-hint">MENU: ▲ ▼ SELECT &nbsp;·&nbsp; START: CONFIRM</div>
-    <div class="control-cluster controls-left">
-      <div class="dpad">
-        <span></span>
-        <button class="btn" data-key="ArrowUp" type="button" aria-label="Move forward">&#9650;</button>
-        <span></span>
-        <button class="btn" data-key="ArrowLeft" type="button" aria-label="Turn left">&#9664;</button>
-        <button class="btn" data-key="ArrowDown" type="button" aria-label="Move backward">&#9660;</button>
-        <button class="btn" data-key="ArrowRight" type="button" aria-label="Turn right">&#9654;</button>
+    <div class="look-zone" id="lookZone" aria-label="Swipe to turn"></div>
+    <div class="look-label">SWIPE TO TURN</div>
+    <div class="mobile-cluster mobile-left">
+      <div class="stick" id="moveStick" aria-label="Movement joystick">
+        <div class="stick-knob" id="stickKnob"></div>
       </div>
-      <div class="action-row">
-        <button class="btn small" data-key="KeyQ" type="button" aria-label="Strafe left">Q</button>
-        <button class="btn small" data-key="KeyE" type="button" aria-label="Strafe right">E</button>
-        <button class="btn small" id="runToggle" type="button">RUN</button>
+      <div class="mobile-row">
+        <button class="touch-btn utility" data-hold="Shift" type="button">RUN</button>
+        <button class="touch-btn utility" data-tap="Escape" type="button">PAUSE</button>
       </div>
     </div>
-    <div class="control-cluster controls-right">
-      <div class="action-row">
-        <button class="btn fire" data-key="Control" type="button">FIRE</button>
-        <button class="btn use" data-key="Space" type="button">USE</button>
+    <div class="mobile-cluster mobile-right">
+      <div class="mobile-row">
+        <button class="touch-btn fire" data-hold="Space" type="button">FIRE</button>
+        <button class="touch-btn use" data-hold="KeyE" type="button">USE</button>
       </div>
-      <div class="action-row">
-        <button class="btn confirm" data-key="Enter" type="button">START</button>
-        <button class="btn menu" data-key="Escape" type="button">MENU</button>
+      <div class="mobile-row weapon-strip">
+        <button class="touch-btn" data-tap="Digit1" type="button">1</button>
+        <button class="touch-btn" data-tap="Digit2" type="button">2</button>
+        <button class="touch-btn" data-tap="Digit3" type="button">3</button>
+        <button class="touch-btn" data-tap="Digit4" type="button">4</button>
+        <button class="touch-btn" data-tap="Digit5" type="button">5</button>
+        <button class="touch-btn" data-tap="Digit6" type="button">6</button>
+        <button class="touch-btn" data-tap="Digit7" type="button">7</button>
       </div>
-      <div class="weapon-row">
-        <button class="btn small" data-key="Digit1" type="button">1</button>
-        <button class="btn small" data-key="Digit2" type="button">2</button>
-        <button class="btn small" data-key="Digit3" type="button">3</button>
-        <button class="btn small" data-key="Digit4" type="button">4</button>
-        <button class="btn small" data-key="Digit5" type="button">5</button>
-        <button class="btn small" data-key="Digit6" type="button">6</button>
-        <button class="btn small" data-key="Digit7" type="button">7</button>
-      </div>
+    </div>
+    <div class="menu-panel hidden" id="mobileMenu">
+      <strong>PAUSED</strong>
+      <button class="touch-btn" id="closeMenu" type="button">RESUME GAME</button>
     </div>
   </div>
 </div>
@@ -191,76 +213,158 @@
     err('UNHANDLED REJECTION: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
   });
 
-  // ---- touch controls -------------------------------------------------
-  // Chocolate Doom reads DOM key events through SDL2; a synthesized event with
-  // no keyCode is dropped, so key/code/keyCode are all populated.
-  var KEYS = {
-    ArrowUp:    { key: 'ArrowUp',    code: 'ArrowUp',     keyCode: 38 },
-    ArrowDown:  { key: 'ArrowDown',  code: 'ArrowDown',   keyCode: 40 },
-    ArrowLeft:  { key: 'ArrowLeft',  code: 'ArrowLeft',   keyCode: 37 },
-    ArrowRight: { key: 'ArrowRight', code: 'ArrowRight',  keyCode: 39 },
-    Control:    { key: 'Control',    code: 'ControlLeft', keyCode: 17 },
-    Space:      { key: ' ',          code: 'Space',       keyCode: 32 },
-    Shift:      { key: 'Shift',      code: 'ShiftLeft',   keyCode: 16 },
-    Escape:     { key: 'Escape',     code: 'Escape',      keyCode: 27 },
-    Enter:      { key: 'Enter',      code: 'Enter',       keyCode: 13 },
-    KeyQ:       { key: 'q',          code: 'KeyQ',        keyCode: 81 },
-    KeyE:       { key: 'e',          code: 'KeyE',        keyCode: 69 },
-    Digit1:     { key: '1',          code: 'Digit1',      keyCode: 49 },
-    Digit2:     { key: '2',          code: 'Digit2',      keyCode: 50 },
-    Digit3:     { key: '3',          code: 'Digit3',      keyCode: 51 }
+  // ---- mobile touch controls -----------------------------------------
+  // Match the actual Chocolate Doom bindings in default.cfg:
+  // W/S move, A/D strafe, O/P turn, Space fire, E use, Shift run.
+  // Key events bubble from the canvas to SDL's document listeners.
+  var KEY = {
+    KeyW:{key:'w',code:'KeyW',keyCode:87}, KeyS:{key:'s',code:'KeyS',keyCode:83},
+    KeyA:{key:'a',code:'KeyA',keyCode:65}, KeyD:{key:'d',code:'KeyD',keyCode:68},
+    KeyO:{key:'o',code:'KeyO',keyCode:79}, KeyP:{key:'p',code:'KeyP',keyCode:80},
+    Space:{key:' ',code:'Space',keyCode:32}, KeyE:{key:'e',code:'KeyE',keyCode:69},
+    Shift:{key:'Shift',code:'ShiftLeft',keyCode:16}, Escape:{key:'Escape',code:'Escape',keyCode:27},
+    Enter:{key:'Enter',code:'Enter',keyCode:13},
+    Digit1:{key:'1',code:'Digit1',keyCode:49}, Digit2:{key:'2',code:'Digit2',keyCode:50},
+    Digit3:{key:'3',code:'Digit3',keyCode:51}, Digit4:{key:'4',code:'Digit4',keyCode:52},
+    Digit5:{key:'5',code:'Digit5',keyCode:53}, Digit6:{key:'6',code:'Digit6',keyCode:54},
+    Digit7:{key:'7',code:'Digit7',keyCode:55}
   };
-
-  function send(type, name) {
-    var k = KEYS[name];
-    if (!k) { return; }
-    var ev = new KeyboardEvent(type, {
-      key: k.key, code: k.code, keyCode: k.keyCode, which: k.keyCode,
-      bubbles: true, cancelable: true
-    });
+  var held = Object.create(null);
+  function dispatchKey(type, name) {
+    var k = KEY[name]; if (!k) return;
+    var ev = new KeyboardEvent(type, {key:k.key,code:k.code,keyCode:k.keyCode,which:k.keyCode,bubbles:true,cancelable:true});
     try {
-      Object.defineProperty(ev, 'keyCode', { get: function () { return k.keyCode; } });
-      Object.defineProperty(ev, 'which',   { get: function () { return k.keyCode; } });
-    } catch (e) { /* engine already reports these correctly */ }
-    document.dispatchEvent(ev);
+      Object.defineProperty(ev,'keyCode',{get:function(){return k.keyCode;}});
+      Object.defineProperty(ev,'which',{get:function(){return k.keyCode;}});
+    } catch(e) {}
     canvas.dispatchEvent(ev);
   }
-
-  function bindHold(el, name) {
-    var down = false;
-    function press(ev) {
-      ev.preventDefault();
-      if (down) { return; }
-      down = true; el.classList.add('on'); send('keydown', name);
-    }
-    function release(ev) {
-      if (ev && ev.preventDefault) { ev.preventDefault(); }
-      if (!down) { return; }
-      down = false; el.classList.remove('on'); send('keyup', name);
-    }
-    el.addEventListener('touchstart', press, { passive: false });
-    el.addEventListener('touchend', release, { passive: false });
-    el.addEventListener('touchcancel', release, { passive: false });
-    el.addEventListener('mousedown', press);
-    el.addEventListener('mouseup', release);
-    el.addEventListener('mouseleave', release);
-    window.addEventListener('blur', function () { release(null); });
+  function press(name) {
+    if (!KEY[name] || held[name]) return;
+    held[name] = true; dispatchKey('keydown',name);
+  }
+  function release(name) {
+    if (!held[name]) return;
+    delete held[name]; dispatchKey('keyup',name);
+  }
+  function releaseAll() {
+    Object.keys(held).forEach(release);
+    if (stickPointer !== null) { stickPointer = null; resetStick(); }
+    if (lookPointer !== null) lookPointer = null;
   }
 
-  var btns = document.querySelectorAll('.btn[data-key]');
-  for (var i = 0; i < btns.length; i++) {
-    bindHold(btns[i], btns[i].getAttribute('data-key'));
-  }
-
-  var runOn = false;
-  var runToggle = document.getElementById('runToggle');
-  runToggle.addEventListener('click', function () {
-    runOn = !runOn;
-    runToggle.classList.toggle('on', runOn);
-    send(runOn ? 'keydown' : 'keyup', 'Shift');
+  // Hold buttons: pointer events support touch, mouse and stylus consistently.
+  document.querySelectorAll('[data-hold]').forEach(function(el) {
+    var key = el.getAttribute('data-hold'), pointer = null;
+    el.addEventListener('pointerdown',function(e) {
+      e.preventDefault(); if (pointer !== null) return;
+      pointer = e.pointerId; try { el.setPointerCapture(pointer); } catch(err) {}
+      el.classList.add('active'); press(key);
+    });
+    function up(e) {
+      if (pointer === null || (e && e.pointerId !== undefined && e.pointerId !== pointer)) return;
+      if (e) e.preventDefault(); pointer = null; el.classList.remove('active'); release(key);
+    }
+    el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
+    el.addEventListener('lostpointercapture',up);
   });
 
-  // ---- emscripten module ----------------------------------------------
+  // Tap buttons emit a complete key press/release pair.
+  document.querySelectorAll('[data-tap]').forEach(function(el) {
+    var key = el.getAttribute('data-tap');
+    el.addEventListener('pointerdown',function(e) {
+      e.preventDefault(); el.classList.add('active');
+      pulseKey(key); window.setTimeout(function(){el.classList.remove('active');},90);
+    });
+    el.addEventListener('contextmenu',function(e){e.preventDefault();});
+  });
+
+  // Analog movement stick: forward/back + independent left/right strafe.
+  var stick = document.getElementById('moveStick');
+  var knob = document.getElementById('stickKnob');
+  var stickPointer = null, stickKeys = [];
+  function resetStick() {
+    knob.style.transform = 'translate(0px,0px)';
+    stickKeys.forEach(release); stickKeys = [];
+  }
+  function updateStick(e) {
+    var r = stick.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    var dx=e.clientX-cx, dy=e.clientY-cy, max=r.width*0.34;
+    var len=Math.sqrt(dx*dx+dy*dy);
+    if(len>max){dx=dx/len*max;dy=dy/len*max;}
+    knob.style.transform='translate('+dx+'px,'+dy+'px)';
+    var nx=dx/max, ny=dy/max, next=[];
+    if(ny < -0.28) next.push('KeyW');
+    if(ny > 0.28) next.push('KeyS');
+    if(nx < -0.28) next.push('KeyA');
+    if(nx > 0.28) next.push('KeyD');
+    stickKeys.forEach(function(k){if(next.indexOf(k)<0)release(k);});
+    next.forEach(function(k){if(stickKeys.indexOf(k)<0)press(k);});
+    stickKeys=next;
+  }
+  stick.addEventListener('pointerdown',function(e){
+    e.preventDefault(); if(stickPointer!==null)return;
+    stickPointer=e.pointerId; try{stick.setPointerCapture(stickPointer);}catch(err){}
+    updateStick(e);
+  });
+  stick.addEventListener('pointermove',function(e){if(e.pointerId===stickPointer){e.preventDefault();updateStick(e);}});
+  function endStick(e){
+    if(stickPointer===null || (e && e.pointerId!==undefined && e.pointerId!==stickPointer))return;
+    stickPointer=null; resetStick();
+  }
+  stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
+  stick.addEventListener('lostpointercapture',endStick);
+
+  // Right-side drag turns in short pulses. A pulse ends shortly after the
+  // finger stops, so a stationary finger never causes endless rotation.
+  var pulseTimers=Object.create(null);
+  function pulseKey(name) {
+    if (!KEY[name]) return;
+    if (!held[name]) press(name);
+    if (pulseTimers[name]) window.clearTimeout(pulseTimers[name]);
+    pulseTimers[name]=window.setTimeout(function(){
+      release(name); delete pulseTimers[name];
+    },70);
+  }
+  var lookZone=document.getElementById('lookZone'),lookPointer=null,lastX=0,turnDistance=0;
+  lookZone.addEventListener('pointerdown',function(e){
+    if(e.clientX < window.innerWidth*0.42)return;
+    e.preventDefault(); if(lookPointer!==null)return;
+    lookPointer=e.pointerId;lastX=e.clientX;turnDistance=0;
+    try{lookZone.setPointerCapture(lookPointer);}catch(err){}
+  });
+  lookZone.addEventListener('pointermove',function(e){
+    if(e.pointerId!==lookPointer)return;
+    e.preventDefault();
+    var dx=e.clientX-lastX;lastX=e.clientX;turnDistance+=dx;
+    var steps=Math.floor(Math.abs(turnDistance)/8);
+    if(steps>0){
+      var direction=turnDistance>0?'KeyP':'KeyO';
+      for(var n=0;n<Math.min(steps,5);n++) pulseKey(direction);
+      turnDistance=turnDistance>0?turnDistance-steps*8:turnDistance+steps*8;
+    }
+  });
+  function endLook(e){
+    if(lookPointer===null || (e && e.pointerId!==undefined && e.pointerId!==lookPointer))return;
+    lookPointer=null;turnDistance=0;
+  }
+  lookZone.addEventListener('pointerup',endLook);lookZone.addEventListener('pointercancel',endLook);
+  lookZone.addEventListener('lostpointercapture',endLook);
+
+  // Pause button toggles the game's native Escape menu; overlay explains
+  // how to dismiss it without introducing a fake in-game pause state.
+  var mobileMenu=document.getElementById('mobileMenu');
+  document.querySelector('[data-tap="Escape"]').addEventListener('click',function(){
+    mobileMenu.classList.toggle('hidden');
+  });
+  document.getElementById('closeMenu').addEventListener('click',function(){
+    pulseKey('Escape');
+    mobileMenu.classList.add('hidden');
+  });
+  window.addEventListener('blur',releaseAll);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)releaseAll();});
+  document.addEventListener('contextmenu',function(e){e.preventDefault();});
+    // ---- emscripten module ----------------------------------------------
   // Mirrors the upstream launcher's known-good sequence: never auto-run main,
   // preload the data files as run-dependencies, then callMain() explicitly.
   var PRELOAD = ['freedoom1.wad', 'default.cfg'];
