@@ -274,7 +274,7 @@
     var key = el.getAttribute('data-tap');
     el.addEventListener('pointerdown',function(e) {
       e.preventDefault(); el.classList.add('active');
-      press(key); requestAnimationFrame(function(){release(key);el.classList.remove('active');});
+      pulseKey(key); window.setTimeout(function(){el.classList.remove('active');},90);
     });
     el.addEventListener('contextmenu',function(e){e.preventDefault();});
   });
