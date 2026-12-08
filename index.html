@@ -177,9 +177,13 @@
         <button class="touch-btn" data-tap="Digit7" type="button">7</button>
       </div>
     </div>
-    <div class="menu-panel hidden" id="mobileMenu">
-      <strong>PAUSED</strong>
-      <button class="touch-btn" id="closeMenu" type="button">RESUME GAME</button>
+    <div class="mobile-cluster mobile-right" style="top: max(12px, env(safe-area-inset-top)); bottom: auto; gap: 5px;">
+      <div class="mobile-row">
+        <button class="touch-btn utility" data-tap="ArrowUp" type="button">▲</button>
+        <button class="touch-btn utility" data-tap="ArrowDown" type="button">▼</button>
+        <button class="touch-btn utility" data-tap="Enter" type="button">OK</button>
+        <button class="touch-btn utility" data-tap="Escape" type="button">BACK</button>
+      </div>
     </div>
   </div>
 </div>
@@ -272,12 +276,14 @@
     el.addEventListener('lostpointercapture',up);
   });
 
-  // Tap buttons emit a complete key press/release pair.
+  // Tap buttons emit a short key press. Menu navigation is kept separate
+  // from the movement stick so gameplay input never also moves menu focus.
   document.querySelectorAll('[data-tap]').forEach(function(el) {
     var key = el.getAttribute('data-tap');
     el.addEventListener('pointerdown',function(e) {
       e.preventDefault(); el.classList.add('active');
-      pulseKey(key); window.setTimeout(function(){el.classList.remove('active');},90);
+      pulseKey(key);
+      window.setTimeout(function(){el.classList.remove('active');},110);
     });
     el.addEventListener('contextmenu',function(e){e.preventDefault();});
   });
@@ -297,13 +303,12 @@
     if(len>max){dx=dx/len*max;dy=dy/len*max;}
     knob.style.transform='translate('+dx+'px,'+dy+'px)';
     var nx=dx/max, ny=dy/max, next=[];
-    // Send both gameplay movement keys and menu-navigation arrows.
-    // Arrow keys are ignored by the configured movement bindings in gameplay,
-    // but let the same joystick navigate the title/mission menus.
-    if(ny < -0.28) next.push('KeyW','ArrowUp');
-    if(ny > 0.28) next.push('KeyS','ArrowDown');
-    if(nx < -0.28) next.push('KeyA','ArrowLeft');
-    if(nx > 0.28) next.push('KeyD','ArrowRight');
+    // Gameplay-only movement: W/S move, A/D strafe.
+    // Menu navigation uses the dedicated controls at the top-right.
+    if(ny < -0.24) next.push('KeyW');
+    if(ny > 0.24) next.push('KeyS');
+    if(nx < -0.24) next.push('KeyA');
+    if(nx > 0.24) next.push('KeyD');
     stickKeys.forEach(function(k){if(next.indexOf(k)<0)release(k);});
     next.forEach(function(k){if(stickKeys.indexOf(k)<0)press(k);});
     stickKeys=next;
@@ -321,52 +326,50 @@
   stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
   stick.addEventListener('lostpointercapture',endStick);
 
-  // Right-side drag turns in short pulses. A pulse ends shortly after the
-  // finger stops, so a stationary finger never causes endless rotation.
+  // A tap is a bounded key press. Repeated taps are independent and do not
+  // leave a key held if a timer is replaced by a later touch.
   var pulseTimers=Object.create(null);
   function pulseKey(name) {
     if (!KEY[name]) return;
-    if (!held[name]) press(name);
+    release(name);
+    press(name);
     if (pulseTimers[name]) window.clearTimeout(pulseTimers[name]);
     pulseTimers[name]=window.setTimeout(function(){
       release(name); delete pulseTimers[name];
-    },70);
+    },95);
   }
-  var lookZone=document.getElementById('lookZone'),lookPointer=null,lastX=0,turnDistance=0;
+
+  // Dragging on the right half holds the configured turn key while the
+  // finger is moving, then releases it after a short idle window. This lets
+  // Chocolate Doom's normal key-state polling produce continuous turning.
+  var lookZone=document.getElementById('lookZone'),lookPointer=null,lastX=0,lookTimer=null;
+  function stopLookTurn() {
+    if(lookTimer){window.clearTimeout(lookTimer);lookTimer=null;}
+    release('KeyO'); release('KeyP');
+  }
   lookZone.addEventListener('pointerdown',function(e){
     if(e.clientX < window.innerWidth*0.42)return;
     e.preventDefault(); if(lookPointer!==null)return;
-    lookPointer=e.pointerId;lastX=e.clientX;turnDistance=0;
+    lookPointer=e.pointerId;lastX=e.clientX;
     try{lookZone.setPointerCapture(lookPointer);}catch(err){}
   });
   lookZone.addEventListener('pointermove',function(e){
     if(e.pointerId!==lookPointer)return;
     e.preventDefault();
-    var dx=e.clientX-lastX;lastX=e.clientX;turnDistance+=dx;
-    var steps=Math.floor(Math.abs(turnDistance)/8);
-    if(steps>0){
-      var direction=turnDistance>0?'KeyP':'KeyO';
-      for(var n=0;n<Math.min(steps,5);n++) pulseKey(direction);
-      turnDistance=turnDistance>0?turnDistance-steps*8:turnDistance+steps*8;
-    }
+    var dx=e.clientX-lastX;lastX=e.clientX;
+    if(Math.abs(dx)<1.5)return;
+    // Swipe right turns right (P); swipe left turns left (O).
+    release(dx>0?'KeyO':'KeyP');
+    press(dx>0?'KeyP':'KeyO');
+    if(lookTimer)window.clearTimeout(lookTimer);
+    lookTimer=window.setTimeout(stopLookTurn,110);
   });
   function endLook(e){
     if(lookPointer===null || (e && e.pointerId!==undefined && e.pointerId!==lookPointer))return;
-    lookPointer=null;turnDistance=0;
+    lookPointer=null;stopLookTurn();
   }
   lookZone.addEventListener('pointerup',endLook);lookZone.addEventListener('pointercancel',endLook);
   lookZone.addEventListener('lostpointercapture',endLook);
-
-  // Pause button toggles the game's native Escape menu; overlay explains
-  // how to dismiss it without introducing a fake in-game pause state.
-  var mobileMenu=document.getElementById('mobileMenu');
-  document.querySelector('[data-tap="Escape"]').addEventListener('click',function(){
-    mobileMenu.classList.toggle('hidden');
-  });
-  document.getElementById('closeMenu').addEventListener('click',function(){
-    pulseKey('Escape');
-    mobileMenu.classList.add('hidden');
-  });
   window.addEventListener('blur',releaseAll);
   document.addEventListener('visibilitychange',function(){if(document.hidden)releaseAll();});
   document.addEventListener('contextmenu',function(e){e.preventDefault();});
