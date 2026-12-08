@@ -45,17 +45,67 @@
   #log .e { color: #ff8f8f; }
   #log .i { color: #6ea8ff; }
 
-  #pad { flex: 0 0 auto; padding: 8px 10px 14px; background: #0a0a0a; }
-  #pad.hidden { display: none; }
-  .row { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
-  .btn {
-    border: 0; border-radius: 10px; background: #1c1c1c; color: #d8d8d8;
-    font-size: 15px; font-weight: 600; height: 50px; min-width: 52px;
-    display: flex; align-items: center; justify-content: center; flex: 1;
+  #pad {
+    position: absolute; inset: 0; z-index: 5;
+    pointer-events: none; background: transparent;
   }
-  .btn:active, .btn.on { background: #b81b1b; color: #fff; }
-  .btn.wide { flex: 1.6; }
-  .btn.small { font-size: 11px; letter-spacing: 0.05em; }
+  #pad.hidden { display: none; }
+  .control-cluster {
+    position: absolute; bottom: max(14px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 9px;
+    pointer-events: auto; touch-action: none;
+  }
+  .controls-left { left: max(12px, env(safe-area-inset-left)); }
+  .controls-right { right: max(12px, env(safe-area-inset-right)); align-items: flex-end; }
+  .dpad {
+    display: grid; grid-template-columns: repeat(3, 54px);
+    grid-template-rows: repeat(2, 54px); gap: 7px;
+  }
+  .action-row, .weapon-row { display: flex; gap: 7px; align-items: center; }
+  .btn {
+    border: 1px solid #555; border-radius: 14px;
+    background: rgba(28, 28, 28, .82); color: #f0f0f0;
+    font-size: 17px; font-weight: 700; min-width: 54px; height: 54px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,.4);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .btn:active, .btn.on { background: #b81b1b; border-color: #ff7777; color: #fff; }
+  .btn.fire {
+    width: 82px; height: 82px; border-radius: 50%;
+    background: rgba(155, 24, 24, .9); border: 2px solid #ef7777;
+    font-size: 15px; letter-spacing: .04em;
+  }
+  .btn.use { min-width: 64px; }
+  .btn.confirm {
+    min-width: 76px; background: rgba(24, 100, 55, .9);
+    border-color: #69c58a; font-size: 12px;
+  }
+  .btn.menu { min-width: 58px; font-size: 12px; }
+  .btn.small { min-width: 38px; width: 38px; height: 38px; border-radius: 10px; font-size: 12px; }
+  .touch-hint {
+    position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%;
+    transform: translateX(-50%); z-index: 6; pointer-events: none;
+    padding: 6px 10px; border-radius: 8px;
+    background: rgba(0,0,0,.55); color: rgba(255,255,255,.72);
+    font-size: 11px; letter-spacing: .04em; white-space: nowrap;
+  }
+  @media (max-width: 420px) {
+    .dpad { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 48px); gap: 6px; }
+    .btn { min-width: 48px; height: 48px; border-radius: 12px; }
+    .btn.fire { width: 70px; height: 70px; }
+    .btn.use { min-width: 58px; }
+    .btn.confirm { min-width: 68px; }
+    .btn.small { min-width: 34px; width: 34px; height: 34px; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .control-cluster { bottom: max(8px, env(safe-area-inset-bottom)); gap: 5px; }
+    .dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 4px; }
+    .btn { min-width: 44px; height: 44px; }
+    .btn.fire { width: 62px; height: 62px; }
+    .btn.small { min-width: 30px; width: 30px; height: 30px; }
+    .touch-hint { top: 6px; }
+  }
 </style>
 </head>
 <body>
@@ -71,25 +121,40 @@
   </div>
 
   <div id="pad" class="hidden">
-    <div class="row">
-      <button class="btn" data-key="ArrowLeft"  type="button">&#8630;</button>
-      <button class="btn" data-key="ArrowUp"    type="button">&#9650;</button>
-      <button class="btn" data-key="ArrowRight" type="button">&#8631;</button>
-      <button class="btn small" data-key="KeyQ" type="button">&lt; STR</button>
-      <button class="btn small" data-key="KeyE" type="button">STR &gt;</button>
+    <div class="touch-hint">MENU: ▲ ▼ SELECT &nbsp;·&nbsp; START: CONFIRM</div>
+    <div class="control-cluster controls-left">
+      <div class="dpad">
+        <span></span>
+        <button class="btn" data-key="ArrowUp" type="button" aria-label="Move forward">&#9650;</button>
+        <span></span>
+        <button class="btn" data-key="ArrowLeft" type="button" aria-label="Turn left">&#9664;</button>
+        <button class="btn" data-key="ArrowDown" type="button" aria-label="Move backward">&#9660;</button>
+        <button class="btn" data-key="ArrowRight" type="button" aria-label="Turn right">&#9654;</button>
+      </div>
+      <div class="action-row">
+        <button class="btn small" data-key="KeyQ" type="button" aria-label="Strafe left">Q</button>
+        <button class="btn small" data-key="KeyE" type="button" aria-label="Strafe right">E</button>
+        <button class="btn small" id="runToggle" type="button">RUN</button>
+      </div>
     </div>
-    <div class="row">
-      <button class="btn wide" data-key="Control"   type="button">FIRE</button>
-      <button class="btn"      data-key="ArrowDown" type="button">&#9660;</button>
-      <button class="btn wide" data-key="Space"     type="button">USE</button>
-    </div>
-    <div class="row">
-      <button class="btn small" id="runToggle" type="button">RUN</button>
-      <button class="btn small" data-key="Digit1" type="button">1</button>
-      <button class="btn small" data-key="Digit2" type="button">2</button>
-      <button class="btn small" data-key="Digit3" type="button">3</button>
-      <button class="btn small" data-key="Enter"  type="button">ENT</button>
-      <button class="btn small" data-key="Escape" type="button">ESC</button>
+    <div class="control-cluster controls-right">
+      <div class="action-row">
+        <button class="btn fire" data-key="Control" type="button">FIRE</button>
+        <button class="btn use" data-key="Space" type="button">USE</button>
+      </div>
+      <div class="action-row">
+        <button class="btn confirm" data-key="Enter" type="button">START</button>
+        <button class="btn menu" data-key="Escape" type="button">MENU</button>
+      </div>
+      <div class="weapon-row">
+        <button class="btn small" data-key="Digit1" type="button">1</button>
+        <button class="btn small" data-key="Digit2" type="button">2</button>
+        <button class="btn small" data-key="Digit3" type="button">3</button>
+        <button class="btn small" data-key="Digit4" type="button">4</button>
+        <button class="btn small" data-key="Digit5" type="button">5</button>
+        <button class="btn small" data-key="Digit6" type="button">6</button>
+        <button class="btn small" data-key="Digit7" type="button">7</button>
+      </div>
     </div>
   </div>
 </div>
